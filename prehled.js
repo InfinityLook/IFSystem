@@ -20,6 +20,18 @@
       .replace(/"/g, "&quot;");
   }
 
+  function fallbackDueInfo(item) {
+    if (!item || !item.dueDate || item.status === "ukonceno") return { code: "ok" };
+    const due = new Date(`${item.dueDate}T00:00:00`);
+    if (Number.isNaN(due.getTime())) return { code: "ok" };
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.round((due.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
+    if (diff < 0) return { code: "overdue", label: `Po termínu (${Math.abs(diff)} d)` };
+    if (diff <= 14) return { code: "soon", label: diff === 0 ? "Dnes" : `Za ${diff} d` };
+    return { code: "ok" };
+  }
+
   function render({ approvals = [], formatCzk: fmtFn } = {}) {
     const fmt = fmtFn || formatCzk;
     const container = document.getElementById("view-prehled");
@@ -32,6 +44,7 @@
     const mktItems = readJson("il_marketing_aktivity_v1", []);
     const pplItems = readJson("il_lide_seznam_v1", []);
     const katItems = readJson("il_kartoteka_seznam_v1", []);
+    const ctrItems = readJson("il_smlouvy_terminy_v1", []);
 
     // Finance souhrn
     const incomeTotal = txItems
@@ -83,6 +96,24 @@
     // Action Radar — co vyžaduje pozornost
     const radarSignals = [];
 
+    const dueClassifier =
+      window.SmlouvyModule && typeof window.SmlouvyModule.classifyDue === "function"
+        ? window.SmlouvyModule.classifyDue
+        : fallbackDueInfo;
+
+    ctrItems.forEach((c) => {
+      const info = dueClassifier(c);
+      if (info.code === "overdue" || info.code === "soon") {
+        radarSignals.push({
+          badgeClass: info.code === "overdue" ? "ov-badge-danger" : "ov-badge-warn",
+          badgeText: info.label || (info.code === "overdue" ? "Po termínu" : "Brzy vyprší"),
+          title: c.name,
+          sub: `${c.type || "Smlouva"} • ${c.branch || "Skupinové"}${c.party ? ` • ${c.party}` : ""}${c.dueDate ? ` • ${c.dueDate}` : ""}`,
+          jump: "smlouvy"
+        });
+      }
+    });
+
     lowStock.slice(0, 4).forEach((item) => {
       const out = Number(item.qty || 0) <= 0;
       radarSignals.push({
@@ -123,7 +154,7 @@
       if (!radarSignals.length) {
         radarEl.innerHTML = `
           <div class="ov-empty">
-            <p class="muted">Žádné kritické provozní signály. Sklad i rozjeté projekty jsou aktuálně v pořádku.</p>
+            <p class="muted">Žádné kritické provozní signály. Smlouvy, sklad i rozjeté projekty jsou aktuálně v pořádku.</p>
           </div>
         `;
       } else {
@@ -233,6 +264,10 @@
     // Rychlý puls organizace
     const activePeople = pplItems.filter((p) => p.status === "aktivni").length;
     const activeKat = katItems.filter((k) => k.status === "aktivni").length;
+    const urgentCtr = ctrItems.filter((c) => {
+      const code = dueClassifier(c).code;
+      return code === "overdue" || code === "soon";
+    }).length;
 
     const pulseEl = document.getElementById("ovPulseGrid");
     if (pulseEl) {
@@ -245,9 +280,9 @@
           <div class="ov-pulse-num">${activeKat} / ${katItems.length}</div>
           <div class="ov-pulse-lbl">Aktivní položky v kartotéce</div>
         </div>
-        <div class="ov-pulse-box" data-jump="projekty">
-          <div class="ov-pulse-num">${activePrj.length}</div>
-          <div class="ov-pulse-lbl">Rozpracované projekty</div>
+        <div class="ov-pulse-box" data-jump="smlouvy">
+          <div class="ov-pulse-num">${urgentCtr} / ${ctrItems.length}</div>
+          <div class="ov-pulse-lbl">Blížící se / prošlé termíny</div>
         </div>
         <div class="ov-pulse-box" data-jump="marketing">
           <div class="ov-pulse-num">${activeMkt.length}</div>
