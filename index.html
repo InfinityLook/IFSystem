@@ -17,11 +17,11 @@
   <link rel="stylesheet" href="kartoteka.css" />
   <link rel="stylesheet" href="role.css" />
   <link rel="stylesheet" href="smlouvy.css" />
+  <link rel="stylesheet" href="pracovni-plocha.css" />
   <link rel="stylesheet" href="nastaveni.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Levé boční menu -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="brand">
@@ -45,6 +45,7 @@
         <button class="nav-item" data-section="kartoteka">Kartotéka</button>
         <button class="nav-item" data-section="role">Role & Ranky</button>
         <button class="nav-item" data-section="smlouvy">Smlouvy & Termíny</button>
+        <button class="nav-item" data-section="plocha">Pracovní plocha</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -52,10 +53,8 @@
       </div>
     </aside>
 
-    <!-- Překrytí na mobilu -->
     <div class="backdrop" id="sidebarBackdrop"></div>
 
-    <!-- Pravá pracovní část -->
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
@@ -84,7 +83,7 @@
               <button class="btn-sm" data-quick-jump="projekty" data-focus="prjNameInput">+ Projekt</button>
               <button class="btn-sm" data-quick-jump="sklad" data-focus="stNameInput">+ Sklad</button>
               <button class="btn-sm" data-quick-jump="marketing" data-focus="mktNameInput">+ Kampaň</button>
-              <button class="btn-sm" data-quick-jump="smlouvy" data-focus="ctrNameInput">+ Smlouva / Termín</button>
+              <button class="btn-sm" data-quick-jump="plocha" data-focus="wsNewTextInput">+ Pracovní plocha</button>
             </div>
           </section>
 
@@ -1213,6 +1212,81 @@
           </section>
         </div>
 
+        <!-- MODUL: PRACOVNÍ PLOCHA -->
+        <div id="view-plocha" class="view-section hidden">
+          <section class="panel ws-toolbar-panel">
+            <div class="ws-toolbar-inner">
+              <div class="ws-toolbar-row">
+                <div class="ws-toolbar-group">
+                  <input id="wsNewTextInput" type="text" class="ws-input-sm" placeholder="Název uzlu nebo text lístku..." />
+                  <select id="wsBranchSelect" class="ws-select-sm"></select>
+                  <button type="button" class="btn-primary" id="wsAddNodeBtn">+ Uzel mind mapy</button>
+                  <button type="button" class="btn-sm" id="wsAddNoteBtn">+ Lístek</button>
+                  <button type="button" class="btn-sm" id="wsCenterBtn">Vycentrovat</button>
+                </div>
+
+                <div class="ws-toolbar-group">
+                  <span class="muted" style="font-size:0.78rem">Uzel:</span>
+                  <div class="ws-palette" id="wsNodePalette"></div>
+                  <span class="muted" style="font-size:0.78rem;margin-left:0.35rem">Lístek:</span>
+                  <div class="ws-palette" id="wsNotePalette"></div>
+                </div>
+              </div>
+
+              <div class="ws-toolbar-row">
+                <div class="ws-toolbar-group">
+                  <button type="button" class="btn-sm" id="wsCamToggleBtn">Zapnout kameru</button>
+                  <select id="wsFarModeSelect" class="ws-select-sm" aria-label="Režim vzdálenosti kamery">
+                    <option value="far">Režim na dálku (1,5–3 m)</option>
+                    <option value="near">U stolu (blízko)</option>
+                  </select>
+                  <span class="ws-cam-status" id="wsCamStatus">Kamera vypnuta</span>
+                </div>
+
+                <span class="ws-gesture-hint">
+                  Gesta: <strong>Pinch</strong> = chytit/táhnout • <strong>Otevřená dlaň</strong> = posun plátna • <strong>„V“</strong> = změna barvy vybraného prvku
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <div class="ws-stage-layout">
+            <div class="ws-canvas-wrap" id="wsCanvasWrap">
+              <div class="ws-world" id="wsWorld">
+                <svg class="ws-links-svg" id="wsLinksSvg"></svg>
+              </div>
+              <div class="ws-hand-cursor hidden" id="wsHandCursor"></div>
+              <div class="ws-empty-overlay" id="wsEmptyOverlay">
+                <p class="muted">Pracovní plocha je prázdná. Začni hlavním uzlem mind mapy nebo připni první lístek s poznámkou.</p>
+                <button type="button" class="btn-primary" id="wsEmptyStartBtn" style="margin-top:0.65rem">+ Vytvořit hlavní uzel</button>
+              </div>
+            </div>
+
+            <aside class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Detail & Kamera</h2>
+                  <p class="muted">Úprava prvku, štítky, náčrt a náhled ruky</p>
+                </div>
+              </div>
+
+              <div class="ws-inspector-body">
+                <div id="wsInspectorBody"></div>
+
+                <div class="ws-cam-box">
+                  <div class="ws-cam-preview-wrap">
+                    <video id="wsCamVideo" class="ws-cam-video" playsinline muted></video>
+                    <canvas id="wsCamOverlay" class="ws-cam-overlay" width="320" height="240"></canvas>
+                  </div>
+                  <div class="ws-gesture-hint">
+                    Kamera běží pouze po zapnutí a zpracovává obraz lokálně v prohlížeči. Pro diktování hlasem použij tlačítko u vybraného lístku.
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
         <!-- MODUL: NASTAVENÍ -->
         <div id="view-nastaveni" class="view-section hidden">
           <div class="set-grid">
@@ -1306,6 +1380,7 @@
           <option value="kartoteka">Kartotéka</option>
           <option value="role">Role & Ranky</option>
           <option value="smlouvy">Smlouvy & Termíny</option>
+          <option value="plocha">Pracovní plocha</option>
           <option value="nastaveni">Nastavení</option>
         </select>
       </div>
@@ -1368,6 +1443,7 @@
   <script src="kartoteka.js"></script>
   <script src="role.js"></script>
   <script src="smlouvy.js"></script>
+  <script src="pracovni-plocha.js"></script>
   <script src="nastaveni.js"></script>
 </body>
 </html>
