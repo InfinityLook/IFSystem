@@ -9,6 +9,7 @@
     "il_kartoteka_seznam_v1",
     "il_role_ranky_v1",
     "il_smlouvy_terminy_v1",
+    "il_pracovni_plocha_v1",
     "il_exec_approvals",
     "il_ops_items"
   ];
@@ -31,6 +32,18 @@
       return Array.isArray(raw) ? raw : [];
     } catch {
       return [];
+    }
+  }
+
+  function countWorkspaceItems() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("il_pracovni_plocha_v1"));
+      if (!parsed || typeof parsed !== "object") return 0;
+      const nCount = Array.isArray(parsed.nodes) ? parsed.nodes.length : 0;
+      const ntCount = Array.isArray(parsed.notes) ? parsed.notes.length : 0;
+      return nCount + ntCount;
+    } catch {
+      return 0;
     }
   }
 
@@ -98,6 +111,9 @@
     if (window.SmlouvyModule && typeof window.SmlouvyModule.render === "function") {
       window.SmlouvyModule.render();
     }
+    if (window.PracovniPlochaModule && typeof window.PracovniPlochaModule.render === "function") {
+      window.PracovniPlochaModule.render();
+    }
     if (window.PortalApp && typeof window.PortalApp.onDataChanged === "function") {
       window.PortalApp.onDataChanged();
     }
@@ -115,6 +131,8 @@
         }
       } else if (key === "il_theme") {
         data[key] = document.documentElement.getAttribute("data-theme") || "dark";
+      } else if (key === "il_pracovni_plocha_v1") {
+        data[key] = { nodes: [], notes: [] };
       } else {
         data[key] = [];
       }
@@ -166,6 +184,15 @@
           if (Array.isArray(source[key])) {
             localStorage.setItem(key, JSON.stringify(source[key]));
             restoredCount += source[key].length;
+          } else if (
+            key === "il_pracovni_plocha_v1" &&
+            source[key] &&
+            typeof source[key] === "object"
+          ) {
+            localStorage.setItem(key, JSON.stringify(source[key]));
+            const n = Array.isArray(source[key].nodes) ? source[key].nodes.length : 0;
+            const nt = Array.isArray(source[key].notes) ? source[key].notes.length : 0;
+            restoredCount += n + nt;
           }
         });
 
@@ -178,7 +205,7 @@
         render();
         setFeedback(
           "ok",
-          `Data byla obnovena ze souboru „${escapeHtml(file.name)}“ (celkem ${restoredCount} záznamů v modulech).`
+          `Data byla obnovena ze souboru „${escapeHtml(file.name)}“ (celkem ${restoredCount} záznamů).`
         );
       } catch {
         setFeedback("err", "Nepodařilo se načíst soubor. Zkontroluj, že jde o platný JSON export portálu.");
@@ -194,7 +221,7 @@
 
   function resetAllData() {
     const firstConfirm = window.confirm(
-      "Opravdu chceš smazat všechna data ze všech modulů (Podnikání, Sklad, Finance, Projekty, Marketing, Lidé, Kartotéka, Role & Ranky, Smlouvy & Termíny)? Doporučujeme nejdřív stáhnout zálohu."
+      "Opravdu chceš smazat všechna data ze všech modulů včetně Pracovní plochy? Doporučujeme nejdřív stáhnout zálohu."
     );
     if (!firstConfirm) return;
 
@@ -230,6 +257,7 @@
       { label: "Kartotéka", val: `${readArray("il_kartoteka_seznam_v1").length} položek` },
       { label: "Role & Ranky", val: `${readArray("il_role_ranky_v1").length} položek` },
       { label: "Smlouvy & Termíny", val: `${readArray("il_smlouvy_terminy_v1").length} položek` },
+      { label: "Pracovní plocha (uzly & lístky)", val: `${countWorkspaceItems()} položek` },
       { label: "Využité úložiště (localStorage)", val: formatBytes(computeStorageBytes()) }
     ];
 
