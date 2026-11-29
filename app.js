@@ -125,6 +125,15 @@ function render() {
 }
 
 function switchSection(section, focusId) {
+  if (
+    activeSection === "plocha" &&
+    section !== "plocha" &&
+    window.PracovniPlochaModule &&
+    typeof window.PracovniPlochaModule.onSectionLeave === "function"
+  ) {
+    window.PracovniPlochaModule.onSectionLeave();
+  }
+
   activeSection = section;
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.section === section);
