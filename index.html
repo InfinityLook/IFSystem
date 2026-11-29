@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="lide.css" />
   <link rel="stylesheet" href="kartoteka.css" />
   <link rel="stylesheet" href="role.css" />
+  <link rel="stylesheet" href="smlouvy.css" />
   <link rel="stylesheet" href="nastaveni.css" />
 </head>
 <body>
@@ -43,6 +44,7 @@
         <button class="nav-item" data-section="lide">Lidé</button>
         <button class="nav-item" data-section="kartoteka">Kartotéka</button>
         <button class="nav-item" data-section="role">Role & Ranky</button>
+        <button class="nav-item" data-section="smlouvy">Smlouvy & Termíny</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -82,7 +84,7 @@
               <button class="btn-sm" data-quick-jump="projekty" data-focus="prjNameInput">+ Projekt</button>
               <button class="btn-sm" data-quick-jump="sklad" data-focus="stNameInput">+ Sklad</button>
               <button class="btn-sm" data-quick-jump="marketing" data-focus="mktNameInput">+ Kampaň</button>
-              <button class="btn-sm" data-quick-jump="role" data-focus="rnkNameInput">+ Role / Rank</button>
+              <button class="btn-sm" data-quick-jump="smlouvy" data-focus="ctrNameInput">+ Smlouva / Termín</button>
             </div>
           </section>
 
@@ -133,7 +135,7 @@
                 <div class="panel-header">
                   <div>
                     <h2>Co vyžaduje pozornost</h2>
-                    <p class="muted">Provozní signály ze skladu a rozjetých projektů</p>
+                    <p class="muted">Provozní signály ze smluv, termínů, skladu a projektů</p>
                   </div>
                   <span class="trend trend-neutral" id="ovRadarBadge">V klidu</span>
                 </div>
@@ -1072,6 +1074,145 @@
           </section>
         </div>
 
+        <!-- MODUL: SMLOUVY & TERMÍNY -->
+        <div id="view-smlouvy" class="view-section hidden">
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Záznamů celkem</span>
+                <span class="trend trend-neutral">Evidence</span>
+              </div>
+              <div class="kpi-value" id="ctrKpiTotal">0</div>
+              <div class="kpi-sub">Smlouvy, licence a termíny</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Do 14 dnů</span>
+                <span class="trend trend-warn">Blíží se</span>
+              </div>
+              <div class="kpi-value" id="ctrKpiSoon">0</div>
+              <div class="kpi-sub">Vyžaduje přípravu / obnovu</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Po termínu</span>
+                <span class="trend trend-warn">Pozor</span>
+              </div>
+              <div class="kpi-value" id="ctrKpiOverdue">0</div>
+              <div class="kpi-sub">Prošlé datum splatnosti / expirace</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Aktivní / V jednání</span>
+                <span class="trend trend-up">Platné</span>
+              </div>
+              <div class="kpi-value" id="ctrKpiActive">0</div>
+              <div class="kpi-sub">Otevřené smlouvy a závazky</div>
+            </div>
+          </section>
+
+          <section class="panel ctr-form-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Přidat smlouvu nebo termín</h2>
+                <p class="muted">Zadej název, typ, odvětví, subjekt z Kartotéky, datum termínu, stav a poznámku</p>
+              </div>
+            </div>
+
+            <form id="ctrAddForm" class="ctr-form-body">
+              <div class="ctr-form-grid">
+                <div class="form-group">
+                  <label for="ctrNameInput">Název smlouvy / termínu</label>
+                  <input id="ctrNameInput" type="text" placeholder="Např. Nájemní smlouva, Doména, Revize..." required />
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrTypeInput">Typ</label>
+                  <select id="ctrTypeInput">
+                    <option value="Smlouva">Smlouva</option>
+                    <option value="Předplatné / Licence">Předplatné / Licence</option>
+                    <option value="Povinnost / Úřad">Povinnost / Úřad</option>
+                    <option value="Termín / Revize">Termín / Revize</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrBranchInput">Odvětví</label>
+                  <select id="ctrBranchInput"></select>
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrPartyInput">Subjekt / partner</label>
+                  <input id="ctrPartyInput" type="text" list="ctrPartySuggestions" placeholder="Např. z Kartotéky..." />
+                  <datalist id="ctrPartySuggestions"></datalist>
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrDueInput">Termín / expirace</label>
+                  <input id="ctrDueInput" type="date" />
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrStatusInput">Stav</label>
+                  <select id="ctrStatusInput">
+                    <option value="aktivni">Aktivní</option>
+                    <option value="v-jednani">V jednání</option>
+                    <option value="pozastaveno">Pozastaveno</option>
+                    <option value="ukonceno">Ukončeno</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="ctrNoteInput">Poznámka</label>
+                  <input id="ctrNoteInput" type="text" placeholder="Výpovědní lhůta, částka..." />
+                </div>
+
+                <button type="submit" class="btn-primary">+ Přidat</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="panel toolbar-panel">
+            <div class="toolbar-filters">
+              <select id="ctrUrgencyFilter" aria-label="Filtrovat podle termínu">
+                <option value="all">Všechny termíny</option>
+                <option value="urgent">Po termínu nebo do 14 dnů</option>
+                <option value="overdue">Pouze po termínu</option>
+                <option value="soon">Pouze do 14 dnů</option>
+                <option value="ok">V pořádku / vzdálenější</option>
+              </select>
+
+              <select id="ctrTypeFilter" aria-label="Filtrovat podle typu">
+                <option value="all">Všechny typy</option>
+                <option value="Smlouva">Smlouva</option>
+                <option value="Předplatné / Licence">Předplatné / Licence</option>
+                <option value="Povinnost / Úřad">Povinnost / Úřad</option>
+                <option value="Termín / Revize">Termín / Revize</option>
+              </select>
+
+              <select id="ctrBranchFilter" aria-label="Filtrovat podle odvětví">
+                <option value="all">Všechna odvětví</option>
+              </select>
+
+              <input type="search" id="ctrSearch" class="inline-search" placeholder="Hledat smlouvu, subjekt, odvětví nebo poznámku..." />
+            </div>
+          </div>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Přehled smluv a termínů</h2>
+                <p class="muted">Sledování platnosti, expirací a rychlé prodloužení termínu</p>
+              </div>
+              <span class="trend trend-neutral" id="ctrCountBadge">0 záznamů</span>
+            </div>
+            <div id="ctrList" class="ctr-list"></div>
+          </section>
+        </div>
+
         <!-- MODUL: NASTAVENÍ -->
         <div id="view-nastaveni" class="view-section hidden">
           <div class="set-grid">
@@ -1164,6 +1305,7 @@
           <option value="lide">Lidé</option>
           <option value="kartoteka">Kartotéka</option>
           <option value="role">Role & Ranky</option>
+          <option value="smlouvy">Smlouvy & Termíny</option>
           <option value="nastaveni">Nastavení</option>
         </select>
       </div>
@@ -1225,6 +1367,7 @@
   <script src="lide.js"></script>
   <script src="kartoteka.js"></script>
   <script src="role.js"></script>
+  <script src="smlouvy.js"></script>
   <script src="nastaveni.js"></script>
 </body>
 </html>
