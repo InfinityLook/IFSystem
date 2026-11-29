@@ -8,13 +8,14 @@
     "il_lide_seznam_v1",
     "il_kartoteka_seznam_v1",
     "il_role_ranky_v1",
+    "il_smlouvy_terminy_v1",
     "il_exec_approvals",
     "il_ops_items"
   ];
 
   const ALL_BACKUP_KEYS = [...DATA_KEYS, "il_theme"];
 
-  let lastFeedback = null; // { type: "ok" | "err", message: string }
+  let lastFeedback = null;
 
   function escapeHtml(str) {
     return String(str || "")
@@ -93,6 +94,9 @@
     }
     if (window.RoleModule && typeof window.RoleModule.render === "function") {
       window.RoleModule.render();
+    }
+    if (window.SmlouvyModule && typeof window.SmlouvyModule.render === "function") {
+      window.SmlouvyModule.render();
     }
     if (window.PortalApp && typeof window.PortalApp.onDataChanged === "function") {
       window.PortalApp.onDataChanged();
@@ -190,7 +194,7 @@
 
   function resetAllData() {
     const firstConfirm = window.confirm(
-      "Opravdu chceš smazat všechna data ze všech modulů (Podnikání, Sklad, Finance, Projekty, Marketing, Lidé, Kartotéka, Role & Ranky)? Doporučujeme nejdřív stáhnout zálohu."
+      "Opravdu chceš smazat všechna data ze všech modulů (Podnikání, Sklad, Finance, Projekty, Marketing, Lidé, Kartotéka, Role & Ranky, Smlouvy & Termíny)? Doporučujeme nejdřív stáhnout zálohu."
     );
     if (!firstConfirm) return;
 
@@ -225,6 +229,7 @@
       { label: "Lidé", val: `${readArray("il_lide_seznam_v1").length} položek` },
       { label: "Kartotéka", val: `${readArray("il_kartoteka_seznam_v1").length} položek` },
       { label: "Role & Ranky", val: `${readArray("il_role_ranky_v1").length} položek` },
+      { label: "Smlouvy & Termíny", val: `${readArray("il_smlouvy_terminy_v1").length} položek` },
       { label: "Využité úložiště (localStorage)", val: formatBytes(computeStorageBytes()) }
     ];
 
