@@ -9,6 +9,7 @@ const sectionInfo = {
   kartoteka: { title: "Kartotéka", desc: "Dodavatelé, partneři, klienti, smlouvy a kontakty podle odvětví" },
   role: { title: "Role & Ranky", desc: "Katalog rolí, úrovní a ranků pro přiřazení lidem a týmům" },
   smlouvy: { title: "Smlouvy & Termíny", desc: "Smlouvy, licence, povinnosti, expirace a hlídání důležitých termínů" },
+  plocha: { title: "Pracovní plocha", desc: "Mind mapa, barvy, lístky s poznámkami, náčrt a ovládání kamerou" },
   nastaveni: { title: "Nastavení", desc: "Záloha a obnovení dat, vzhled a správa úložiště" }
 };
 
@@ -114,6 +115,8 @@ function render() {
     window.RoleModule.render();
   } else if (activeSection === "smlouvy" && window.SmlouvyModule) {
     window.SmlouvyModule.render();
+  } else if (activeSection === "plocha" && window.PracovniPlochaModule) {
+    window.PracovniPlochaModule.render();
   } else if (activeSection === "nastaveni" && window.NastaveniModule) {
     window.NastaveniModule.render();
   } else if (activeSection !== "prehled") {
@@ -141,6 +144,7 @@ function switchSection(section, focusId) {
     section === "kartoteka" ||
     section === "role" ||
     section === "smlouvy" ||
+    section === "plocha" ||
     section === "nastaveni";
   document.getElementById("view-prehled").classList.toggle("hidden", section !== "prehled");
   document.getElementById("view-podnikani").classList.toggle("hidden", section !== "podnikani");
@@ -152,6 +156,7 @@ function switchSection(section, focusId) {
   document.getElementById("view-kartoteka").classList.toggle("hidden", section !== "kartoteka");
   document.getElementById("view-role").classList.toggle("hidden", section !== "role");
   document.getElementById("view-smlouvy").classList.toggle("hidden", section !== "smlouvy");
+  document.getElementById("view-plocha").classList.toggle("hidden", section !== "plocha");
   document.getElementById("view-nastaveni").classList.toggle("hidden", section !== "nastaveni");
   document.getElementById("view-detail").classList.toggle("hidden", section === "prehled" || isCustomModule);
 
@@ -226,6 +231,7 @@ function openModalWithSection(defaultSec) {
     defaultSec !== "kartoteka" &&
     defaultSec !== "role" &&
     defaultSec !== "smlouvy" &&
+    defaultSec !== "plocha" &&
     defaultSec !== "nastaveni"
   ) {
     document.getElementById("itemSection").value = defaultSec;
